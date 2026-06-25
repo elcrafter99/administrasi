@@ -140,7 +140,7 @@
                             </a>
                         </li>
 
-                        @role('Super Admin|Petugas Pendaftaran')
+                        @role('Super Admin|Petugas Pendaftaran|Dokter')
                         <li class="nav-item mt-3 px-3 text-uppercase text-muted fw-bold small" style="font-size: 0.7rem; letter-spacing: 1px;">Transaksi</li>
                         <li class="nav-item">
                             <a class="nav-link rounded-3 {{ Request::is('admin/pendaftaran*') ? 'active' : '' }}" href="{{ route('pendaftaran.index') }}">

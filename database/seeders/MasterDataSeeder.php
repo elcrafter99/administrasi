@@ -7,20 +7,68 @@ use App\Models\Pasien;
 use App\Models\Dokter;
 use App\Models\Poli;
 use App\Models\JadwalDokter;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class MasterDataSeeder extends Seeder
 {
-public function run(): void
+    public function run(): void
     {
         // 1. DATA DUMMY POLI
         $poli1 = Poli::create(['kode_poli' => 'POLI-001', 'nama_poli' => 'Poli Penyakit Dalam', 'lokasi' => 'Gedung A Lantai 1']);
         $poli2 = Poli::create(['kode_poli' => 'POLI-002', 'nama_poli' => 'Poli Anak', 'lokasi' => 'Gedung A Lantai 2']);
         $poli3 = Poli::create(['kode_poli' => 'POLI-003', 'nama_poli' => 'Poli Gigi', 'lokasi' => 'Gedung B Lantai 1']);
 
-        // 2. DATA DUMMY DOKTER
-        $dr1 = Dokter::create(['kode_dokter' => 'DOK-001', 'nama_dokter' => 'dr. Ahmad Fauzi, Sp.PD', 'spesialis' => 'Penyakit Dalam', 'sip' => 'SIP/2026/00129']);
-        $dr2 = Dokter::create(['kode_dokter' => 'DOK-002', 'nama_dokter' => 'dr. Rina Mariana, Sp.A', 'spesialis' => 'Anak', 'sip' => 'SIP/2026/00155']);
-        $dr3 = Dokter::create(['kode_dokter' => 'DOK-003', 'nama_dokter' => 'drg. Aris Munandar', 'spesialis' => 'Gigi', 'sip' => 'SIP/2026/00188']);
+        // 2. DATA DUMMY USER UNTUK DOKTER & DATA DOKTERNYA
+        
+        // Dokter 1
+        $userDr1 = User::create([
+            'name' => 'dr. Ahmad Fauzi, Sp.PD',
+            'email' => 'ahmadfauzi@hospital.com',
+            'password' => Hash::make('password123')
+        ]);
+        $userDr1->assignRole('Dokter');
+
+        $dr1 = Dokter::create([
+            'user_id' => $userDr1->id, // Hubungkan ke User
+            'kode_dokter' => 'DOK-001', 
+            'nama_dokter' => 'dr. Ahmad Fauzi, Sp.PD', 
+            'spesialis' => 'Penyakit Dalam', 
+            'sip' => 'SIP/2026/00129'
+        ]);
+
+        // Dokter 2
+        $userDr2 = User::create([
+            'name' => 'dr. Rina Mariana, Sp.A',
+            'email' => 'rinamariana@hospital.com',
+            'password' => Hash::make('password123')
+        ]);
+        $userDr2->assignRole('Dokter');
+
+        $dr2 = Dokter::create([
+            'user_id' => $userDr2->id, // Hubungkan ke User
+            'kode_dokter' => 'DOK-002', 
+            'nama_dokter' => 'dr. Rina Mariana, Sp.A', 
+            'spesialis' => 'Anak', 
+            'sip' => 'SIP/2026/00155'
+        ]);
+
+        // Dokter 3
+        $userDr3 = User::create([
+            'name' => 'drg. Aris Munandar',
+            'email' => 'arismunandar@hospital.com',
+            'password' => Hash::make('password123')
+        ]);
+        $userDr3->assignRole('Dokter');
+
+        $dr3 = Dokter::create([
+            'user_id' => $userDr3->id, // Hubungkan ke User
+            'kode_dokter' => 'DOK-003', 
+            'nama_dokter' => 'drg. Aris Munandar', 
+            'spesialis' => 'Gigi', 
+            'sip' => 'SIP/2026/00188'
+        ]);
+
 
         // 3. DATA DUMMY JADWAL DOKTER
         JadwalDokter::create(['dokter_id' => $dr1->id, 'poli_id' => $poli1->id, 'hari' => 'Senin', 'jam_mulai' => '08:00', 'jam_selesai' => '12:00']);
@@ -42,6 +90,7 @@ public function run(): void
             'nomor_bpjs' => '0001234567890'
         ]);
 
+        // Pasien 2
         Pasien::create([
             'no_rm' => 'RM-000002',
             'nik' => '3515012305980002',

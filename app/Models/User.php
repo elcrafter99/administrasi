@@ -46,4 +46,16 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function scopeAdmins($query)
+    {
+        return $query->whereHas('roles', function ($q) {
+            $q->whereIn('name', ['Super Admin', 'Petugas Pendaftaran', 'Direktur', 'Dokter']);
+        });
+    }
+
+    public function dokter(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Dokter::class, 'user_id', 'id');
+    }
 }

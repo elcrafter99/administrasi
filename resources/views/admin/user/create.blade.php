@@ -40,13 +40,15 @@
                             <input type="password" name="password" class="form-control form-control-lg bg-light border-0 rounded-3 shadow-none @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
                             @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
-
                         <div class="mb-4">
                             <label class="form-label fw-bold text-secondary small text-uppercase">Hak Akses (Role)</label>
                             <select name="role" class="form-select form-select-lg bg-light border-0 rounded-3 shadow-none @error('role') is-invalid @enderror" required>
                                 <option value="" selected disabled>Pilih Role Pengguna</option>
                                 @foreach($roles as $role)
-                                    <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
+                                    {{-- Tambahkan kondisi ini untuk menyembunyikan role Dokter --}}
+                                    @if($role->name !== 'Dokter')
+                                        <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
+                                    @endif
                                 @endforeach
                             </select>
                             @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror

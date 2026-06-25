@@ -36,15 +36,41 @@
                             @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
+                        {{-- --- TAMBAHKAN BLOK INPUT PASSWORD BARU DI SINI --- --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary small text-uppercase">Password Baru (Opsional)</label>
+                            <input type="password" name="password" class="form-control form-control-lg bg-light border-0 rounded-3 shadow-none @error('password') is-invalid @enderror" placeholder="Kosongkan jika tidak ingin mengubah password">
+                            <small class="text-muted mt-1 d-block" style="font-size: 0.78rem;">
+                                <i class="fa-solid fa-circle-info"></i> Minimal 8 karakter. Isi hanya jika ingin mereset password pengguna ini.
+                            </small>
+                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+
                         <div class="mb-4">
                             <label class="form-label fw-bold text-secondary small text-uppercase">Hak Akses (Role)</label>
-                            <select name="role" class="form-select form-select-lg bg-light border-0 rounded-3 shadow-none @error('role') is-invalid @enderror" required>
-                                @foreach($roles as $role)
-                                    <option value="{{ $role->name }}" {{ $user->hasRole($role->name) ? 'selected' : '' }}>
-                                        {{ ucfirst($role->name) }}
-                                    </option>
-                                @endforeach
-                            </select>
+
+                            {{-- Skenario 1: Jika user yang diedit ADALAH DOKTER, kunci select option agar tidak bisa diubah --}}
+                            @if($user->hasRole('Dokter'))
+                                <select name="role" class="form-select form-select-lg bg-light border-0 rounded-3 shadow-none text-muted" border-0 style="pointer-events: none;" readonly required>
+                                    <option value="Dokter" selected>Dokter (Kelola via Manajemen Dokter)</option>
+                                </select>
+                                <small class="text-warning mt-1 d-block">
+                                    <i class="fa-solid fa-circle-info"></i> Hak akses Dokter hanya dapat dikelola melalui halaman Master Data Dokter.
+                                </small>
+
+                            {{-- Skenario 2: Jika user yang diedit BUKAN DOKTER, tampilkan role lain (kecuali Dokter) --}}
+                            @else
+                                <select name="role" class="form-select form-select-lg bg-light border-0 rounded-3 shadow-none @error('role') is-invalid @enderror" required>
+                                    @foreach($roles as $role)
+                                        {{-- Saring agar role 'Dokter' tidak masuk ke dalam daftar pilihan --}}
+                                        @if($role->name !== 'Dokter')
+                                            <option value="{{ $role->name }}" {{ $user->hasRole($role->name) ? 'selected' : '' }}>
+                                                {{ ucfirst($role->name) }}
+                                            </option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            @endif
                             @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
