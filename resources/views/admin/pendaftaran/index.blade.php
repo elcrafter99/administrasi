@@ -76,7 +76,8 @@
                                 </div>
                             </td>
                             <td class="text-center">
-                                @if(auth()->user()->hasAnyRole(['Super Admin', 'Petugas Pendaftaran']))
+                                {{-- Izinkan Super Admin, Petugas, atau Dokter pemilik pendaftaran tersebut untuk mengubah status --}}
+                                @if(auth()->user()->hasAnyRole(['Super Admin', 'Petugas Pendaftaran']) || (auth()->user()->hasRole('Dokter') && auth()->user()->dokter?->id === $daftar->dokter_id))
                                     <form action="{{ route('pendaftaran.updateStatus', $daftar->id) }}" method="POST">
                                         @csrf @method('PATCH')
                                         <select name="status" class="form-select form-select-sm border-0 shadow-sm fw-bold 

@@ -47,7 +47,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
     });
 
     // --- AKSES TRANSAKSI: SUPER ADMIN & PETUGAS PENDAFTARAN ---
-    Route::middleware(['role:Super Admin|Petugas Pendaftaran'])->group(function () {
+    Route::middleware(['role:Super Admin|Petugas Pendaftaran|Dokter'])->group(function () {
         Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran.index');
         Route::get('/pendaftaran/create', [PendaftaranController::class, 'create'])->name('pendaftaran.create');
         Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.store');

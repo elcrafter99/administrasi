@@ -15,7 +15,19 @@ class PendaftaranController extends Controller
 {
     public function index(): View
     {
-        $pendaftarans = Pendaftaran::with(['pasien', 'dokter', 'poli'])->latest()->paginate(10);
+        // 1. Kita siapkan query dasarnya dulu (belum ditarik dari database)
+        $query = Pendaftaran::with(['pasien', 'dokter', 'poli']);
+
+        // 2. Cek kondisinya: Apakah yang login saat ini adalah seorang Dokter?
+        if (auth()->user()->hasRole('Dokter')) {
+            $dokterId = auth()->user()->dokter?->id;
+
+            // Jika ya, filter datanya agar hanya memuat pasien miliknya sendiri
+            $query->where('dokter_id', $dokterId);
+        }
+
+        // 3. BARU DI SINI kita eksekusi datanya ke variabel $pendaftarans + pagination
+        $pendaftarans = $query->latest()->paginate(10);
         return view('admin.pendaftaran.index', compact('pendaftarans'));
     }
 
@@ -77,6 +89,13 @@ class PendaftaranController extends Controller
 
     public function updateStatus(Request $request, Pendaftaran $pendaftaran): RedirectResponse
     {
+        $user = auth()->user();
+
+        // Validasi jika dokter mencoba mengubah pendaftaran milik dokter lain
+        if ($user->hasRole('Dokter') && $pendaftaran->dokter_id !== $user->dokter?->id) {
+            return redirect()->back()->with('error', 'Anda tidak memiliki akses mengubah status pasien dokter lain.');
+        }
+
         $validated = $request->validate([
             'status' => 'required|in:Menunggu,Diperiksa,Selesai,Batal'
         ]);

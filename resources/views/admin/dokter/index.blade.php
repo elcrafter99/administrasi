@@ -116,39 +116,51 @@
 
 <!-- ================= MODAL TAMBAH DOKTER ================= -->
 <div class="modal fade" id="modalTambahDokter" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
+    <div class="modal-dialog modal-dialog-centered modal-lg"> <div class="modal-content border-0 shadow rounded-4">
             <form action="{{ route('dokter.store') }}" method="POST">
                 @csrf
                 <div class="modal-header border-bottom border-light p-4">
                     <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
-                        <i class="fa-solid fa-plus text-primary"></i> Tambah Dokter Baru
+                        <i class="fa-solid fa-plus text-primary"></i> Tambah Dokter Baru & Akun Akses
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="row g-3">
-                        <div class="col-md-12">
+                        <div class="col-12"><small class="text-primary fw-bold text-uppercase tracking-wider">I. Informasi Klinis Dokter</small><hr class="mt-1 mb-2"></div>
+                        
+                        <div class="col-md-4">
                             <label class="form-label text-secondary small fw-bold">Kode Dokter</label>
-                            <input type="text" name="kode_dokter" class="form-control rounded-3 font-monospace" required placeholder="Contoh: DOK-001">
+                            <input type="text" name="kode_dokter" class="form-control rounded-3 font-monospace" required placeholder="Contoh: DOK-001" value="{{ old('kode_dokter') }}">
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-8">
                             <label class="form-label text-secondary small fw-bold">Nama Dokter (Lengkap beserta Gelar)</label>
-                            <input type="text" name="nama_dokter" class="form-control rounded-3" required placeholder="Contoh: dr. Ahmad, Sp.A">
+                            <input type="text" name="nama_dokter" class="form-control rounded-3" required placeholder="Contoh: dr. Ahmad, Sp.A" value="{{ old('nama_dokter') }}">
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <label class="form-label text-secondary small fw-bold">Bidang Spesialisasi</label>
-                            <input type="text" name="spesialis" class="form-control rounded-3" required placeholder="Contoh: Anak / Kandungan / Jantung">
+                            <input type="text" name="spesialis" class="form-control rounded-3" required placeholder="Contoh: Anak / Kandungan" value="{{ old('spesialis') }}">
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <label class="form-label text-secondary small fw-bold">SIP (Surat Izin Praktik)</label>
-                            <input type="text" name="sip" class="form-control rounded-3 font-monospace" required placeholder="Contoh: SIP/449/002/2026">
+                            <input type="text" name="sip" class="form-control rounded-3 font-monospace" required placeholder="Contoh: SIP/449/002/2026" value="{{ old('sip') }}">
+                        </div>
+
+                        <div class="col-12 mt-4"><small class="text-primary fw-bold text-uppercase tracking-wider">II. Akun Autentikasi Sistem</small><hr class="mt-1 mb-2"></div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-bold">Email Login</label>
+                            <input type="email" name="email" class="form-control rounded-3" required placeholder="Contoh: dokter.ahmad@sistem.com" value="{{ old('email') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-bold">Password Akun</label>
+                            <input type="password" name="password" class="form-control rounded-3" required placeholder="Minimal 8 karakter">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top border-light p-3">
                     <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary rounded-3 px-4">Simpan Data</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">Simpan Dokter & Akun</button>
                 </div>
             </form>
         </div>

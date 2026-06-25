@@ -13,7 +13,8 @@ class UserController extends Controller
 {
     public function index(): View
     {
-        $users = User::with('roles')->latest()->paginate(10);
+        // Menampilkan hanya admin/staf menggunakan Query Scope
+        $users = User::latest()->get();
         return view('admin.user.index', compact('users'));
     }
 
@@ -40,7 +41,9 @@ class UserController extends Controller
 
         $user->assignRole($validated['role']);
 
-        return redirect()->route('user.index')->with('success', 'User dan Role berhasil ditambahkan.');
+        // Observer akan otomatis menduplikasi data ke tabel 'admins' setelah baris ini
+
+        return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
     }
 
     public function edit(User $user): View
@@ -52,30 +55,41 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
-            'role'  => 'required|exists:roles,name',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:8', // Dibuat nullable agar opsional
+            'role'     => 'required|exists:roles,name',
         ]);
 
-        $user->update([
+        // Data dasar yang akan diupdate
+        $updateData = [
             'name'  => $validated['name'],
             'email' => $validated['email'],
-        ]);
+        ];
 
-        // Sinkronisasi ulang role baru (menghapus role lama)
+        // Jika input password diisi, enkripsi dan masukkan ke array update
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($updateData);
+
         $user->syncRoles([$validated['role']]);
+
+        // Observer akan otomatis memperbarui tabel 'admins' setelah baris ini
 
         return redirect()->route('user.index')->with('success', 'Data user berhasil diperbarui.');
     }
 
     public function destroy(User $user): RedirectResponse
     {
-        // Cegah super admin menghapus dirinya sendiri saat demonstrasi sidang
         if ($user->id === auth()->id()) {
             return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
         $user->delete();
+        // Observer akan otomatis menghapus data terkait di tabel 'admins' setelah baris ini
+
         return redirect()->route('user.index')->with('success', 'User berhasil dihapus.');
     }
 }

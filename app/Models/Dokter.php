@@ -13,6 +13,7 @@ class Dokter extends Model
     protected $table = 'dokters';
 
     protected $fillable = [
+        'user_id',
         'kode_dokter',
         'nama_dokter',
         'spesialis',
@@ -33,5 +34,10 @@ class Dokter extends Model
     public function pendaftaran(): HasMany
     {
         return $this->hasMany(Pendaftaran::class, 'dokter_id', 'id');
+    }
+
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 }
